@@ -1042,8 +1042,18 @@ def execute_code(
         if _profile_home:
             child_env["HOME"] = _profile_home
 
+        script_python_override = os.getenv("HERMES_EXECUTE_CODE_PYTHON")
+        script_python = script_python_override or sys.executable
+        if script_python_override and (
+            not os.path.isfile(script_python) or not os.access(script_python, os.X_OK)
+        ):
+            return tool_error(
+                "HERMES_EXECUTE_CODE_PYTHON is not executable: "
+                f"{script_python}"
+            )
+
         proc = subprocess.Popen(
-            [sys.executable, "script.py"],
+            [script_python, "script.py"],
             cwd=tmpdir,
             env=child_env,
             stdout=subprocess.PIPE,
